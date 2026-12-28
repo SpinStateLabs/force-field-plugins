@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${GROK_PLUGIN_ROOT}/hooks/ff.cmd\" gate --host grok-build",
+            "timeout": 30,
+            "failClosed": true
+          }
+        ]
+      }
+    ]
+  }
+}

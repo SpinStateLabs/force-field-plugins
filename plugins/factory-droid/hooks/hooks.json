@@ -1,0 +1,25 @@
+{
+  "PreToolUse": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"${DROID_PLUGIN_ROOT}/hooks/ff.cmd\" gate --host factory-droid",
+          "timeout": 30,
+          "onFailure": "block"
+        }
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"${DROID_PLUGIN_ROOT}/hooks/ff.cmd\" session --host factory-droid",
+          "timeout": 10
+        }
+      ]
+    }
+  ]
+}

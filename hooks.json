@@ -1,0 +1,23 @@
+{
+  "force-field": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"hooks/ff.cmd\" gate --host antigravity",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "\"hooks/ff.cmd\" session --host antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}

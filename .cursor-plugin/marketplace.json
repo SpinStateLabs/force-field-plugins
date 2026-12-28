@@ -1,0 +1,12 @@
+{
+  "name": "spinstatelabs",
+  "owner": {
+    "name": "Spin State Labs"
+  },
+  "plugins": [
+    {
+      "name": "force-field",
+      "source": "./plugins/cursor"
+    }
+  ]
+}

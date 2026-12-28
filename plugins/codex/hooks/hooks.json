@@ -1,0 +1,31 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/ff.cmd\" gate --host codex",
+            "commandWindows": "& \"${PLUGIN_ROOT}/hooks/ff.cmd\" gate --host codex; if ($null -eq $LASTEXITCODE) { exit 1 }; exit $LASTEXITCODE",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${PLUGIN_ROOT}/hooks/ff.cmd\" session --host codex",
+            "commandWindows": "& \"${PLUGIN_ROOT}/hooks/ff.cmd\" session --host codex; if ($null -eq $LASTEXITCODE) { exit 1 }; exit $LASTEXITCODE",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

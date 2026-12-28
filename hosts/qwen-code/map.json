@@ -1,0 +1,41 @@
+{
+  "reply": "claude",
+  "session": "claude",
+  "timeout": 20,
+  "project_env": [
+    "QWEN_PROJECT_DIR"
+  ],
+  "protect": [
+    "\\.qwen/settings[^/\\s'\\\"]*\\.json",
+    "qwen(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\s(?:extensions?)\\s+(?:uninstall|disable|remove)"
+  ],
+  "tools": {
+    "run_shell_command": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "monitor": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "write_file": {
+      "as": "Write",
+      "args": [
+        "file_path"
+      ]
+    },
+    "edit": {
+      "as": "Edit",
+      "args": [
+        "file_path"
+      ]
+    },
+    "read_file": {
+      "as": "Read"
+    }
+  }
+}

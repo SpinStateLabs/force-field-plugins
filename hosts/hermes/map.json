@@ -1,0 +1,21 @@
+{
+  "reply": "generic",
+  "session": "generic",
+  "timeout": 15,
+  "tools": {
+    "delegate_task": {"as": "plan"},
+    "todo": {"as": "plan"},
+    "terminal": {"as": "Bash", "args": ["command"]},
+    "write_file": {"as": "Write", "args": ["path"]},
+    "patch_replace": {"as": "Edit", "args": ["path"]},
+    "patch": {"as": "patch", "args": ["patch"]},
+    "read_file": {"as": "Read"},
+    "search_files": {"as": "Grep"}
+  },
+  "protect": [
+    "\\.?hermes/config\\.yaml",
+    "\\.?hermes/plugins",
+    "\\.?hermes/shell-hooks-allowlist\\.json",
+    "hermes\\s+plugins\\s+(?:disable|remove)"
+  ]
+}

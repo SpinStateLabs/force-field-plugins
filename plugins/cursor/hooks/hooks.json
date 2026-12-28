@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "./hooks/ff.cmd gate --host cursor",
+        "failClosed": true,
+        "timeout": 30
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": "./hooks/ff.cmd session --host cursor",
+        "timeout": 10
+      }
+    ]
+  }
+}

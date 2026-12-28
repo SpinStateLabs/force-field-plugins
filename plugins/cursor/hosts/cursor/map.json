@@ -1,0 +1,35 @@
+{
+  "reply": "cursor",
+  "session": "cursor",
+  "timeout": 20,
+  "project_env": [
+    "CURSOR_PROJECT_DIR"
+  ],
+  "protect": [
+    "\\.cursor/hooks\\.json",
+    "(?:cursor-agent|cursor)(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\s(?:plugins?|extensions?|--uninstall-extension)\\s*(?:uninstall|disable|remove)?"
+  ],
+  "tools": {
+    "Task": {"as": "plan"},
+    "Shell": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "Write": {
+      "as": "Write",
+      "args": [
+        "file_path",
+        "path",
+        "target_file"
+      ]
+    },
+    "Read": {
+      "as": "Read"
+    },
+    "Grep": {
+      "as": "Grep"
+    }
+  }
+}

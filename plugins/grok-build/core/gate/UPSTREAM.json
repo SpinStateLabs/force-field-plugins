@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/SpinStateLabs/Force-Field",
+  "commit": "5113c73",
+  "plugin_version": "2.3.3",
+  "licence": "MIT",
+  "files": {
+    "gate/field-gate.py": {
+      "upstream_path": "plugins/force-field/hooks/field-gate.py",
+      "sha256": "6b272601e42b688f5ab869501d74dcc454434159e7573e6e38c61e799867a92d"
+    },
+    "gate/field-compose.py": {
+      "upstream_path": "plugins/force-field/hooks/field-compose.py",
+      "sha256": "abd6f27885a0b757833f2d75a85be3388e800f8068e825f7d3cd9cb03b963840"
+    },
+    "skills/force/protocol.md": {
+      "upstream_path": "plugins/force-field/skills/force/protocol.md",
+      "sha256": "e45d4c810ab566d3b92be55f97549054f2f38703250bee1847e0428ec89b45db"
+    },
+    "gate/verify-ledger.py": {
+      "upstream_path": "plugins/force-field/hooks/verify-ledger.py",
+      "sha256": "0f4acc5d938afc1d349d8156b10742feaecd996336c81cabcaf1de24e4ed9734"
+    }
+  }
+}

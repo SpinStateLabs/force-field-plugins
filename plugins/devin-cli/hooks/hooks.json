@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/ff.cmd\" gate --host devin-cli",
+            "timeout": 60,
+            "fail_closed": true
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/ff.cmd\" session --host devin-cli",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

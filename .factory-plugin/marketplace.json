@@ -1,0 +1,13 @@
+{
+  "name": "spinstatelabs",
+  "owner": {
+    "name": "Spin State Labs"
+  },
+  "plugins": [
+    {
+      "name": "force-field",
+      "description": "The FORCE working protocol and the FIELD gate, which checks an agent's tool calls in a project that has a field-manifest.yaml. A tripwire, not a sandbox.",
+      "source": "./plugins/factory-droid"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "reply": "copilot",
+  "session": "copilot",
+  "timeout": 20,
+  "project_env": [],
+  "protect": [
+    "\\.copilot/(?:config|settings)\\.json",
+    "\\.github/copilot/settings(?:\\.local)?\\.json",
+    "copilot(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugins?(?:\\s+marketplace)?\\s+(?:uninstall|remove|disable)"
+  ],
+  "tools": {
+    "task": {"as": "plan"},
+    "Bash": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "bash": {
+      "as": "Bash",
+      "args": [
+        "command"
+      ]
+    },
+    "powershell": {
+      "as": "PowerShell",
+      "args": [
+        "command"
+      ]
+    },
+    "create": {
+      "as": "Write",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "edit": {
+      "as": "Edit",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "str_replace_editor": {
+      "as": "Edit",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "apply_patch": {
+      "as": "patch",
+      "args": [
+        "patch",
+        "input",
+        "command"
+      ]
+    },
+    "view": {
+      "as": "Read"
+    },
+    "grep": {
+      "as": "Grep"
+    },
+    "rg": {
+      "as": "Grep"
+    },
+    "glob": {
+      "as": "Glob"
+    }
+  }
+}

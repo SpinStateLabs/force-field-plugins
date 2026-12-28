@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "name": "force-field-gate",
+            "command": "node \"${extensionPath}${/}hooks${/}ff-launch.cjs\" gate --host gemini-cli",
+            "timeout": 60000
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "force-field-session",
+            "command": "node \"${extensionPath}${/}hooks${/}ff-launch.cjs\" session --host gemini-cli",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "name": "force-field-muse",
+  "displayName": "Force-Field",
+  "version": "0.1.0",
+  "description": "The FORCE working protocol and the FIELD gate, which checks an agent's tool calls in a project that has a field-manifest.yaml. A tripwire, not a sandbox.",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "ff-overview",
+        "path": "skills/ff-overview/SKILL.md",
+        "enabledDefault": true
+      },
+      {
+        "id": "field",
+        "path": "skills/field/SKILL.md",
+        "enabledDefault": true
+      },
+      {
+        "id": "force",
+        "path": "skills/force/SKILL.md",
+        "enabledDefault": true
+      }
+    ],
+    "commands": [],
+    "hooks": [
+      {
+        "id": "gate",
+        "event": "PreToolUse",
+        "command": [
+          "python3",
+          "-E",
+          "-B",
+          "core/bridge/ff_bridge.py",
+          "gate",
+          "--host",
+          "muse"
+        ],
+        "timeoutMs": 60000
+      },
+      {
+        "id": "protocol",
+        "event": "SessionStart",
+        "command": [
+          "python3",
+          "-E",
+          "-B",
+          "hooks/session.py"
+        ],
+        "timeoutMs": 10000
+      }
+    ],
+    "mcpServers": [],
+    "reminders": []
+  }
+}

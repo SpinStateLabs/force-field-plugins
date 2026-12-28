@@ -1,0 +1,65 @@
+{
+  "reply": "grok",
+  "session": "none",
+  "timeout": 20,
+  "project_env": [
+    "GROK_WORKSPACE_ROOT",
+    "CLAUDE_PROJECT_DIR"
+  ],
+  "protect": [
+    "\\.grok/(?:config\\.toml|settings\\.json|hooks/[^/\\s'\\\"]*\\.json)",
+    "grok(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugin(?:\\s+marketplace)?\\s+(?:uninstall|disable|remove)"
+  ],
+  "tools": {
+    "spawn_subagent": {"as": "plan"},
+    "todo_write": {"as": "plan"},
+    "run_terminal_command": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "run_terminal_cmd": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "search_replace": {
+      "as": "Edit",
+      "args": [
+        "file_path"
+      ]
+    },
+    "hashline_edit": {
+      "as": "Edit",
+      "args": [
+        "file_path",
+        "path"
+      ]
+    },
+    "write": {
+      "as": "Write",
+      "args": [
+        "file_path"
+      ]
+    },
+    "apply_patch": {
+      "as": "patch",
+      "args": [
+        "patch",
+        "input",
+        "command"
+      ]
+    },
+    "read_file": {
+      "as": "Read"
+    },
+    "grep": {
+      "as": "Grep"
+    },
+    "list_dir": {
+      "as": "Read"
+    }
+  }
+}

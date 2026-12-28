@@ -1,0 +1,25 @@
+{
+  "reply": "generic",
+  "session": "generic",
+  "tools": {
+    "todowrite": {"as": "plan"},
+    "task": {"as": "plan"},
+    "subagent": {"as": "plan"},
+    "shell": {"as": "shell", "args": ["command"]},
+    "bash": {"as": "shell", "args": ["command"]},
+    "write": {"as": "Write", "args": ["path", "filePath"]},
+    "edit": {"as": "Edit", "args": ["path", "filePath"]},
+    "patch": {"as": "patch", "args": ["patchText"]},
+    "apply_patch": {"as": "patch", "args": ["patchText"]},
+    "read": {"as": "Read"},
+    "glob": {"as": "Glob"},
+    "grep": {"as": "Grep"},
+    "list": {"as": "LS"}
+  },
+  "protect": [
+    "opencode\\.jsonc?",
+    "\\.opencode/plugins?",
+    "\\.config/opencode",
+    "opencode\\s+plugin\\s+remove"
+  ]
+}

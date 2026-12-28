@@ -1,0 +1,44 @@
+{
+  "name": "force-field",
+  "version": "0.1.0",
+  "description": "The FORCE working protocol and the FIELD gate, which checks an agent's tool calls in a project that has a field-manifest.yaml. A tripwire, not a sandbox.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "force-field-gate",
+            "command": "node",
+            "args": [
+              "${extensionPath}/hooks/ff-launch.cjs",
+              "gate",
+              "--host",
+              "qwen-code"
+            ],
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "force-field-session",
+            "command": "node",
+            "args": [
+              "${extensionPath}/hooks/ff-launch.cjs",
+              "session",
+              "--host",
+              "qwen-code"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

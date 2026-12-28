@@ -1,0 +1,35 @@
+{
+  "reply": "claude",
+  "session": "claude",
+  "timeout": 20,
+  "project_env": [],
+  "protect": [
+    "\\.kimi-code/config\\.toml",
+    "kimi(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugins?\\s+(?:remove|uninstall|disable)"
+  ],
+  "tools": {
+    "Bash": {
+      "as": "Bash",
+      "args": [
+        "command"
+      ]
+    },
+    "Write": {
+      "as": "Write",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "Edit": {
+      "as": "Edit",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "Read": {
+      "as": "Read"
+    }
+  }
+}

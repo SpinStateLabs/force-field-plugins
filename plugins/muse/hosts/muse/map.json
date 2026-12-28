@@ -1,0 +1,42 @@
+{
+  "reply": "claude",
+  "session": "claude",
+  "timeout": 20,
+  "project_env": [],
+  "protect": [
+    "muse/settings\\.json",
+    "\\.muse/(?:hooks|settings)\\.json",
+    "muse(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugins(?:\\s+marketplace)?\\s+(?:remove|uninstall|disable)"
+  ],
+  "tools": {
+    "bash": {
+      "as": "Bash",
+      "args": [
+        "command"
+      ]
+    },
+    "powershell": {
+      "as": "PowerShell",
+      "args": [
+        "command"
+      ]
+    },
+    "write_file": {
+      "as": "Write",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "edit_file": {
+      "as": "Edit",
+      "args": [
+        "path",
+        "file_path"
+      ]
+    },
+    "read_file": {
+      "as": "Read"
+    }
+  }
+}

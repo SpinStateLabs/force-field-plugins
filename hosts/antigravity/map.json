@@ -1,0 +1,66 @@
+{
+  "reply": "antigravity",
+  "session": "antigravity",
+  "timeout": 20,
+  "project_env": [],
+  "protect": [
+    "\\.gemini/(?:antigravity-cli/)?settings\\.json",
+    "\\.gemini/config/(?:config|hooks|settings)\\.json",
+    "agy(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugins?\\s+(?:uninstall|disable|remove)"
+  ],
+  "tools": {
+    "invoke_subagent": {"as": "plan"},
+    "define_subagent": {"as": "plan"},
+    "run_command": {
+      "as": "shell",
+      "args": [
+        "CommandLine"
+      ]
+    },
+    "manage_task": {
+      "as": "shell",
+      "args": [
+        "Input"
+      ]
+    },
+    "write_file": {
+      "as": "Write",
+      "args": [
+        "Path"
+      ]
+    },
+    "edit_file": {
+      "as": "Edit",
+      "args": [
+        "Path"
+      ]
+    },
+    "write_to_file": {
+      "as": "Write",
+      "args": [
+        "TargetFile",
+        "Path"
+      ]
+    },
+    "replace_file_content": {
+      "as": "Edit",
+      "args": [
+        "TargetFile",
+        "Path"
+      ]
+    },
+    "multi_replace_file_content": {
+      "as": "Edit",
+      "args": [
+        "TargetFile",
+        "Path"
+      ]
+    },
+    "read_file": {
+      "as": "Read"
+    },
+    "view_file": {
+      "as": "Read"
+    }
+  }
+}

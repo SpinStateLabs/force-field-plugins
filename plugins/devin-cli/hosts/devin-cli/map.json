@@ -1,0 +1,67 @@
+{
+  "reply": "devin",
+  "session": "claude",
+  "timeout": 20,
+  "project_env": [
+    "DEVIN_PROJECT_DIR",
+    "CLAUDE_PROJECT_DIR"
+  ],
+  "protect": [
+    "\\.devin/config(?:\\.local)?\\.json",
+    "\\.devin/hooks\\.v1\\.json",
+    "devin/config\\.json",
+    "devin(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugins?\\s+(?:remove|uninstall|disable|prune)"
+  ],
+  "tools": {
+    "todo_write": {"as": "plan"},
+    "run_subagent": {"as": "plan"},
+    "exec": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "write": {
+      "as": "Write",
+      "args": [
+        "file_path",
+        "path"
+      ]
+    },
+    "edit": {
+      "as": "Edit",
+      "args": [
+        "file_path",
+        "path"
+      ]
+    },
+    "apply_patch": {
+      "as": "patch",
+      "args": [
+        "patch",
+        "input",
+        "command"
+      ]
+    },
+    "notebook_edit": {
+      "as": "Edit",
+      "args": [
+        "notebook_path",
+        "file_path",
+        "path"
+      ]
+    },
+    "read": {
+      "as": "Read"
+    },
+    "notebook_read": {
+      "as": "Read"
+    },
+    "grep": {
+      "as": "Grep"
+    },
+    "glob": {
+      "as": "Glob"
+    }
+  }
+}

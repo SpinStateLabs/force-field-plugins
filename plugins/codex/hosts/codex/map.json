@@ -1,0 +1,29 @@
+{
+  "reply": "claude",
+  "session": "claude",
+  "timeout": 20,
+  "project_env": [],
+  "protect": [
+    "\\.codex/config\\.toml",
+    "\\.codex/hooks\\.json",
+    "codex(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\splugin(?:\\s+marketplace)?\\s+(?:remove|uninstall|disable)"
+  ],
+  "tools": {
+    "update_plan": {"as": "plan"},
+    "spawn_agent": {"as": "plan"},
+    "Bash": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "apply_patch": {
+      "as": "patch",
+      "args": [
+        "command",
+        "input",
+        "patch"
+      ]
+    }
+  }
+}

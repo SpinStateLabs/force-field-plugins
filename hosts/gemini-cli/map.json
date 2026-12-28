@@ -1,0 +1,39 @@
+{
+  "reply": "gemini",
+  "session": "claude",
+  "timeout": 20,
+  "project_env": [
+    "GEMINI_PROJECT_DIR",
+    "CLAUDE_PROJECT_DIR"
+  ],
+  "protect": [
+    "\\.gemini/settings\\.json",
+    "gemini(?:\\.cmd|\\.exe|\\.ps1)?\\b[^\\n;&|]*?\\s(?:extensions?)\\s+(?:uninstall|disable|remove)"
+  ],
+  "tools": {
+    "run_shell_command": {
+      "as": "shell",
+      "args": [
+        "command"
+      ]
+    },
+    "write_file": {
+      "as": "Write",
+      "args": [
+        "file_path"
+      ]
+    },
+    "replace": {
+      "as": "Edit",
+      "args": [
+        "file_path"
+      ]
+    },
+    "read_file": {
+      "as": "Read"
+    },
+    "read_many_files": {
+      "as": "Read"
+    }
+  }
+}

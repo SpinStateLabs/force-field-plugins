@@ -1,0 +1,19 @@
+{
+  "reply": "generic",
+  "session": "generic",
+  "tools": {
+    "bash": {"as": "Bash", "args": ["command"]},
+    "powershell": {"as": "PowerShell", "args": ["command"]},
+    "write": {"as": "Write", "args": ["path"]},
+    "edit": {"as": "Edit", "args": ["path"]},
+    "read": {"as": "Read"},
+    "grep": {"as": "Grep"},
+    "find": {"as": "Glob"},
+    "ls": {"as": "LS"}
+  },
+  "protect": [
+    "\\.pi/settings\\.json",
+    "\\.pi/(?:agent|extensions|npm|git)",
+    "pi\\s+(?:config|remove|uninstall)"
+  ]
+}
