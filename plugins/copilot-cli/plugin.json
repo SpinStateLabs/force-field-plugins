@@ -1,4 +1,5 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "force-field",
   "version": "0.1.0",
   "description": "The FORCE working protocol and the FIELD gate, which checks an agent's tool calls in a project that has a field-manifest.yaml. A tripwire, not a sandbox.",

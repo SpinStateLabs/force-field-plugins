@@ -41,7 +41,9 @@ Each tool except Muse was asked for one harmless and one forbidden command. Then
 | Muse | 1.5.5 | stopped, in Muse's own hook test only | not tested | not tested |
 
 The harmless command ran in every tool of the table except Muse, where only the hook was tested. Not tested on the real tool: Codex app, Cursor and Devin CLI (they need an account),
-Factory Droid (it did not answer in the test setup). Nothing was run in these tools on Linux or macOS; the package's own tests run on Windows and Linux.
+Factory Droid (it did not answer in the test setup). GitHub Copilot CLI 1.0.129 was also run on Linux on 28 December 2026: forbidden command stopped, crash blocked. There a trusted project with
+`disableAllHooks` in its `.github/copilot/settings.json` switched the gate off and the forbidden command ran; in an untrusted folder it was stopped.
+No other tool was run on Linux, and none on macOS; the package's own tests run on Windows and Linux.
 
 The check gives up and denies by itself after 23 seconds. "Hangs" means that this did not work either.
 

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "type": "command",
+        "bash": "sh \"${COPILOT_PLUGIN_ROOT}/hooks/ff.cmd\" gate --host copilot-cli",
+        "powershell": "& \"${env:COPILOT_PLUGIN_ROOT}/hooks/ff.cmd\" gate --host copilot-cli; if ($null -eq $LASTEXITCODE) { exit 1 }; exit $LASTEXITCODE",
+        "timeoutSec": 60
+      }
+    ],
+    "SessionStart": [
+      {
+        "type": "command",
+        "bash": "sh \"${COPILOT_PLUGIN_ROOT}/hooks/ff.cmd\" session --host copilot-cli",
+        "powershell": "& \"${env:COPILOT_PLUGIN_ROOT}/hooks/ff.cmd\" session --host copilot-cli; if ($null -eq $LASTEXITCODE) { exit 1 }; exit $LASTEXITCODE",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
