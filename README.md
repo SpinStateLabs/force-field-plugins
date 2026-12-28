@@ -49,7 +49,8 @@ The state folder is called `.claude/state/` in every tool, so one project has on
 
 ## Privacy
 
-No network calls, no telemetry, no account. The gate reads the tool call on your computer and writes a log in your project
+No network calls (one Windows exception: a path on another computer, see `docs/tools.md`), no telemetry, no account.
+The gate reads the tool call on your computer and writes a log in your project
 (`.claude/state/field-ledger.jsonl` unless the manifest names another place). A record holds the time, session id, tool name,
 decision, reason, a short hash of the call, and for file tools the path (hashed if outside the project). It does not hold
 the command text or file contents, but a reason can name the pattern that matched.
@@ -57,7 +58,18 @@ the command text or file contents, but a reason can name the pattern that matche
 It also keeps one small marker file per governed project in `~/.claude/state/field-governed/`, so that deleting the manifest
 does not switch the gate off. Removing the plugin leaves these files and the log; delete them yourself.
 
+## Changes
+
+**0.1.1** (28 December 2026). Update, above all if you use OpenCode or Pi.
+- Fixed: in OpenCode, Pi and Hermes Agent the gate could stay off in a repository inside a governed project (a submodule, a worktree or a
+  clone). In OpenCode and Pi it also missed files written into a governed project from a folder outside it.
+- Fixed: a call of more than 4 MB could pass without a check.
+- A file of a governed project is now also found when the call comes from outside through a tool the gate does not know, or
+  through an unusual patch header.
+- With no Python found, the hook now also refuses when it sees a kill switch or a decision log without a manifest.
+- The gate is the one from Force-Field 2.3.5, which reads relative paths in shell commands more strictly.
+
 ## Origin and licence
 
 The gate in `core/gate/` is an unchanged copy from the public
-[Force-Field plugin](https://github.com/SpinStateLabs/Force-Field) 2.3.3; hashes are in `core/gate/UPSTREAM.json`. MIT.
+[Force-Field plugin](https://github.com/SpinStateLabs/Force-Field) 2.3.5; hashes are in `core/gate/UPSTREAM.json`. MIT.

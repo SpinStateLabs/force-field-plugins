@@ -13,6 +13,8 @@ import pathlib
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 HERE = pathlib.Path(__file__).resolve().parent
 HOST = "hermes"
@@ -22,7 +24,7 @@ PROBE_TIMEOUT_S = 5.0
 # Exit 0: Python 3.9+ with PyYAML. Exit 4: Python 3.9+ without it. Hermes' own Python may be the second.
 PROBE = ("import sys\nif sys.version_info[:2] < (3, 9): sys.exit(3)\n"
          "try:\n    import yaml\nexcept ImportError:\n    sys.exit(4)\n")
-PATCH_HEADER = re.compile(r"^\s*\*\*\* (?:Add File|Update File|Delete File|Move to):(.*)$", re.M)
+PATCH_HEADER = re.compile(r"^\s*\*\*\*\s*(?:(?:Add|Update|Delete|Move)\s+File|Move\s+to)\s*:(.*)$", re.M | re.I)
 _python = []            # remembered only once one has been found
 
 
@@ -34,7 +36,7 @@ def _find_bridge():
     return None
 
 
-# ---------------------------------------------------------------- is the project governed?
+# ---------------------------------------------------------------- no answer: may the call be in a governed project?
 
 def _present(path):
     try:
@@ -59,7 +61,8 @@ def _governed_at(root):
 
 
 def _governed(folders):
-    """Each folder and its parents up to the repository root, as the bridge looks."""
+    """Each folder and every one above it, up to the home folder. A repository root does not end the search. Asked
+    only when the bridge gave no answer: the bridge alone decides otherwise."""
     home = pathlib.Path.home().resolve()
     for folder in folders:
         start = pathlib.Path(folder).resolve()
@@ -68,8 +71,6 @@ def _governed(folders):
                 break
             if _governed_at(d):
                 return True
-            if _present(d / ".git"):
-                break
     return False
 
 
@@ -96,7 +97,23 @@ def _session_folders(task_id, session_id):
     return _attempt(terminal), _attempt(agent)
 
 
+def _texts(value):
+    """Every single-line text in the arguments, at any depth: each may be a path."""
+    if isinstance(value, str):
+        value = value.strip().lstrip("@")
+        if len(value) <= 32767 and "\n" not in value and "\r" not in value and not (
+                os.name == "nt" and re.match(r"(?:file:)?[\\/]{2}(?![\\/]|\?[\\/][A-Za-z]:)", value, re.I)):
+            yield value     # not a network share: a look at one contacts that computer
+    elif isinstance(value, (list, tuple, dict)):
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from _texts(item)
+
+
 def _absolute(path, base):
+    if path[:5].lower() == "file:":
+        path = url2pathname(urlsplit(path).path)
+    if os.name == "nt":
+        path = re.sub(r"^/(?:cygdrive/|mnt/)?([A-Za-z])(?=/|$)", r"\1:", path)
     path = os.path.expanduser(path)
     return path if os.path.isabs(path) else os.path.join(base, path)
 
@@ -119,7 +136,7 @@ def _folders(args, task_id, session_id):
     if isinstance(args.get("path"), str) and args["path"]:
         named.append(args["path"])
     if isinstance(args.get("patch"), str):
-        named += [m.strip() for m in PATCH_HEADER.findall(args["patch"]) if m.strip()]
+        named += [n.strip() for m in PATCH_HEADER.findall(args["patch"]) for n in m.split("->") if n.strip()]
     others = [agent, os.environ.get("TERMINAL_CWD"), base] + [os.path.dirname(_absolute(p, cwd)) for p in named]
     found = [_existing(cwd)]
     for folder in others:
@@ -199,13 +216,10 @@ def _block(reason):
 
 
 def _pre_tool_call(tool_name="", args=None, task_id="", session_id="", tool_call_id="", **_ignored):
-    governed = True
+    folders = None
     try:
         args = args if isinstance(args, dict) else {}
         cwd, folders = _folders(args, task_id, session_id)
-        governed = _governed(folders)
-        if not governed:
-            return None
         name = tool_name
         # One tool, two shapes: a multi-file patch text, or one path with a find-and-replace.
         if name == "patch":
@@ -221,12 +235,18 @@ def _pre_tool_call(tool_name="", args=None, task_id="", session_id="", tool_call
             return None
         if code == 2 and answer.get("reason"):
             return _block(answer["reason"])
-        return _block("[E0] the bridge gave no verdict (exit %s); fail-closed" % code)
+        why = "the bridge gave no verdict (exit %s)" % code
     except subprocess.TimeoutExpired:
-        return _block("[E0] the bridge ran out of time; fail-closed") if governed else None
+        why = "the bridge ran out of time"
     except Exception as exc:
-        why = str(exc) if isinstance(exc, RuntimeError) else exc.__class__.__name__
-        return _block("[E0] the loader failed (%s); fail-closed" % why) if governed else None
+        why = "the loader failed (%s)" % (str(exc) if isinstance(exc, RuntimeError) else exc.__class__.__name__)
+    try:
+        if folders is not None and not _governed(
+                folders + [_existing(os.path.dirname(_absolute(t, folders[0]))) for t in _texts(args)]):
+            return None
+    except Exception:
+        pass  # not known: treated as governed
+    return _block("[E0] %s; fail-closed" % why)
 
 
 def _session_text(info=None):

@@ -8,6 +8,7 @@ Standard library only, no network. The gate (../gate/field-gate.py) is an unchan
 child process. hosts/<slug>/map.json holds everything that differs between tools. An "allow" is silent
 wherever the tool permits silence, so it never answers the tool's own permission prompt.
 """
+import functools
 import hashlib
 import io
 import json
@@ -25,7 +26,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PACKAGE = HERE.parents[1]                       # holds core/ and hosts/
 GATE = HERE.parent / "gate" / "field-gate.py"
 COMPOSE = HERE.parent / "gate" / "field-compose.py"
-MAX_INPUT_BYTES = 4 * 1024 * 1024
+MAX_INPUT_BYTES = 64 * 1024 * 1024  # what is read to find the project; the gate itself refuses more than 4 MiB in one
 GATE_TIMEOUT_S = 20.0
 STATE_ARTEFACTS = ("field-ledger.jsonl", "field-session-calls.json", "field-gate.lock", "KILL")
 SHELLS = ("Bash", "PowerShell")
@@ -50,7 +51,8 @@ COMMAND_ARGS = ("command", "cmd", "script", "commands", "args", "commandLine", "
 # -E: a project cannot redirect this Python through PYTHONPATH, PYTHONHOME or PYTHONSTARTUP. Not -s or -I:
 # those also drop the user's own site-packages, which is where PyYAML often is.
 PY_FLAGS = ["-E", "-B"]
-PATCH_HEADER = re.compile(r"^\s*\*\*\* (?:Add File|Update File|Delete File|Move to):(.*)$")
+# As loose as the loosest reader: Hermes takes "***Update File:" and "*** Move File: a -> b".
+PATCH_HEADER = re.compile(r"^\s*\*\*\*\s*(?:(?:Add|Update|Delete)\s+File|Move\s+to|(Move)\s+File)\s*:(.*)$", re.I)
 DIFF_HEADER = re.compile(r"^(?:---|\+\+\+) (?:[ab]/)?([^\t]+)")
 
 
@@ -120,7 +122,7 @@ def raw_cwds(raw):
 
 def local_path(value):
     """A file: URL, or on Windows a /d/dir form, as an ordinary path."""
-    if value.startswith("file:"):
+    if value[:5].lower() == "file:":
         try:
             from urllib.parse import urlsplit
             from urllib.request import url2pathname
@@ -206,18 +208,66 @@ def project(env_vars, cwds):
     return repo, False
 
 
+@functools.lru_cache(maxsize=None)
+def nearest(folder):
+    while not os.path.isdir(folder):
+        up = os.path.dirname(folder)
+        if up == folder:
+            return None
+        folder = up
+    return folder
+
+
 def existing_folder(path):
     """The nearest folder that exists, at or above a target that may not exist yet."""
     try:
-        d = os.path.dirname(os.path.abspath(os.path.expanduser(path)))
-        while not os.path.isdir(d):
-            up = os.path.dirname(d)
-            if up == d:
-                return None
-            d = up
-        return d
+        return nearest(os.path.dirname(os.path.abspath(os.path.expanduser(path))))
     except (OSError, ValueError):
         return None
+
+
+def share(path):
+    """The computer named by a Windows network path, or "". Looking at such a path contacts that computer."""
+    text = path.replace("/", "\\")
+    if os.name != "nt" or not text.startswith("\\\\") or re.match(r"^\\\\\?\\[A-Za-z]:", text):
+        return ""
+    return re.sub(r"^\\\\\?\\UNC", r"\\", text, flags=re.I).strip("\\").split("\\")[0].casefold() or "?"
+
+
+def undecorated(path):
+    return path.strip().lstrip("@")
+
+
+def folders_of(path, cwd, is_file=True):
+    """The folders a path argument may lead to: as written, without the decoration some tools drop, and through a
+    link. A text that only may be a path (is_file=False) never makes this contact another computer."""
+    out = []
+    for form in dict.fromkeys((path, undecorated(path))):
+        for place in dict.fromkeys((absolute(form, cwd), os.path.join(cwd or "", form))):  # 2nd: a literal "~"
+            if not is_file and share(place) not in ("", share(cwd or "")):
+                continue
+            out.append(existing_folder(place))
+            try:
+                place = os.path.expanduser(place)
+                if os.path.lexists(place):
+                    out.append(existing_folder(os.path.realpath(place)))
+            except (OSError, ValueError):
+                pass
+    return out
+
+
+def path_strings(value, depth=0):
+    """Every text in an argument that may be a path, at any depth, and the files of a patch text."""
+    if isinstance(value, str):
+        if len(value) <= 32767 and "\n" not in value and "\r" not in value:
+            yield value
+        else:
+            yield from patch_files(value)
+    elif isinstance(value, (list, dict)):
+        if depth > 200:
+            raise ValueError("arguments nested too deep")  # not judged: denied
+        for item in value.values() if isinstance(value, dict) else value:
+            yield from path_strings(item, depth + 1)
 
 
 def governing(env_vars, cwds, folders):
@@ -257,7 +307,10 @@ def arg_values(ti, names):
 
 
 def patch_files(text):
-    files = [m.group(1).strip() for m in map(PATCH_HEADER.match, text.splitlines()) if m]
+    files = []
+    for m in map(PATCH_HEADER.match, text.splitlines()):
+        if m:
+            files += [f.strip() for f in (m.group(2).split("->") if m.group(1) else [m.group(2)])]
     if not files:
         files = [m.group(1).strip() for m in map(DIFF_HEADER.match, text.splitlines()) if m]
         files = [f for f in files if f != "/dev/null"]
@@ -292,7 +345,8 @@ def normalise(name, ti, cwd, tools):
         elif len(values) == 1:  # none, or two that disagree: judge every string instead
             if target in SHELLS + ("shell",):
                 return [(target, {"command": values[0]}, cwd)]
-            return [(target, {"file_path": absolute(values[0], cwd)}, cwd)]
+            forms = dict.fromkeys((values[0], undecorated(values[0])))  # some tools drop a leading space or "@"
+            return [(target, {"file_path": absolute(f, cwd)}, cwd) for f in forms if f]
     if name in GATE_NAMES:
         name = "unmapped:" + name
     out = [(name, ti, cwd)]
@@ -689,7 +743,10 @@ def gate(slug):
         data, why = parse(raw)
         cwds = payload_cwds(data) if data is not None else raw_cwds(raw)
         root, is_governed = project((mapping or {}).get("project_env", []), cwds)
-        state["governed"] = is_governed
+        # Input that cannot be read may name a file anywhere. It passes only where the tool said which folder it works
+        # in (or runs this hook there), and never when it was too long to read.
+        placed = data is not None or (len(raw) <= MAX_INPUT_BYTES and (cwds or not in_package(os.getcwd())))
+        state["governed"] = is_governed or (False if placed else None)
         if mapping is None:
             give_up("hosts/%s/map.json is unreadable" % slug)
         if data is None:
@@ -707,7 +764,11 @@ def gate(slug):
         inside = works_in_package(calls, folders, cwds[0] if cwds else "")
         for _name, call_input, call_cwd, _counts in calls:  # the files a file tool is about to change
             if _name in FILE_WRITERS and isinstance(call_input.get("file_path"), str):
-                folders.append(existing_folder(absolute(call_input["file_path"], call_cwd)))
+                folders += folders_of(call_input["file_path"], call_cwd)
+            elif _name not in SHELLS + READS and _name not in FILE_WRITERS:  # not mapped: any argument may be the file
+                for text in dict.fromkeys(path_strings(call_input)):
+                    folders += folders_of(text, call_cwd, is_file=False)
+        folders = list(dict.fromkeys(f for f in folders if f))
         roots = governing(mapping.get("project_env", []), cwds, folders)
         state["governed"] = bool(roots) or is_governed
         root = roots[0] if roots else root

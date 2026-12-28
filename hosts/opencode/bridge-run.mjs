@@ -1,6 +1,6 @@
 // Starts the Force-Field Python bridge for one tool call. Shared by the OpenCode and Pi loaders.
-// No decisions about policy are made here: the gate decides. This file only makes sure that in a
-// governed project "no answer" means "deny", and that in any other project nothing happens.
+// No decisions are made here: the bridge is asked about every call, and it alone finds the governed projects.
+// Only when it gives no answer does this file look for itself, so that "no answer" means "deny" there.
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
 import { accessSync, constants, existsSync, lstatSync, realpathSync, statSync } from "node:fs"
@@ -33,7 +33,7 @@ function findBridge() {
   }
 }
 
-// ---------------------------------------------------------------- is the project governed?
+// ---------------------------------------------------------------- no answer: may the call be in a governed project?
 
 function present(file) {
   try {
@@ -62,19 +62,51 @@ function governedAt(root) {
   return present(path.join(registry, key + ".json"))
 }
 
-/** The same folders the bridge looks at: cwd and its parents up to the repository root. */
-export function governed(cwd) {
+/** This folder and every one above it, up to the home folder. A repository root does not end the search: a
+    repository inside a governed project is part of it. */
+function governedFrom(folder) {
   const home = real(homedir())
-  const start = real(cwd || process.cwd())
-  let dir = start
-  for (;;) {
+  let start = path.resolve(folder)
+  while (!existsSync(start) && path.dirname(start) !== start) start = path.dirname(start)
+  start = real(start)
+  for (let dir = start; ; dir = path.dirname(dir)) {
     if (dir !== start && dir === home) return false
     if (governedAt(dir)) return true
-    if (present(path.join(dir, ".git"))) return false
-    const parent = path.dirname(dir)
-    if (parent === dir) return false
-    dir = parent
+    if (path.dirname(dir) === dir) return false
   }
+}
+
+const PATCH_FILE = /^\s*(?:\*\*\*\s*(?:(?:Add|Update|Delete|Move)\s+File|Move\s+to)\s*:|(?:---|\+\+\+) (?:[ab]\/)?)(.*)$/gim
+
+function* texts(value) {
+  if (typeof value === "string") yield value
+  else if (value && typeof value === "object") for (const item of Object.values(value)) yield* texts(item)
+}
+
+/** The working folder, and every path the call names at any depth: a file, a folder, a patch header. */
+function governed(call) {
+  const cwd = call.cwd || process.cwd()
+  const places = [cwd]
+  for (const value of texts(call.tool_input)) {
+    if (value.length <= 32767 && !/[\r\n]/.test(value)) places.push(value)
+    for (const m of value.matchAll(PATCH_FILE)) places.push(...m[1].split("->").map((name) => name.trim()))
+  }
+  return places.concat(places.map((place) => place.trim().replace(/^@+/, ""))).some((place) => {
+    if (place !== cwd && process.platform === "win32" && /^(?:file:)?[\\/]{2}(?![\\/]|\?[\\/][A-Za-z]:)/i.test(place)) {
+      return false // another computer's share: a look would contact it, and this may be only a text
+    }
+    if (/^~(?=$|[\\/])/.test(place)) place = path.join(homedir(), place.slice(1))
+    else if (/^file:/i.test(place)) {
+      try {
+        place = fileURLToPath(place)
+      } catch {
+        return false // not a file of this computer
+      }
+    } else if (process.platform === "win32") {
+      place = place.replace(/^\/(?:cygdrive\/|mnt\/)?([A-Za-z])(?=\/|$)/, "$1:")
+    }
+    return governedFrom(path.resolve(cwd, place))
+  })
 }
 
 // ---------------------------------------------------------------- Python
@@ -163,19 +195,22 @@ function lastJson(text) {
 
 /** Resolves to the reason when the call must be blocked, else to undefined. Never rejects. */
 export async function denial(host, call) {
-  let isGoverned = true
+  let why
   try {
-    isGoverned = governed(call.cwd)
-    if (!isGoverned) return undefined
     const result = await bridge("gate", host, call)
     const answer = lastJson(result.stdout)
     if (result.code === 0 && answer?.decision === "allow") return undefined
     if (result.code === 2 && answer?.reason) return "Force-Field: " + answer.reason
-    const why = result.code === null ? result.why : "the bridge gave no verdict (exit " + result.code + ")"
-    return "Force-Field: [E0] " + why + "; fail-closed"
+    why = result.code === null ? result.why : "the bridge gave no verdict (exit " + result.code + ")"
   } catch (error) {
-    return isGoverned ? "Force-Field: [E0] the loader failed (" + (error?.name || "Error") + "); fail-closed" : undefined
+    why = "the loader failed (" + (error?.name || "Error") + ")"
   }
+  try {
+    if (!governed(call)) return undefined
+  } catch {
+    // not known: treated as governed
+  }
+  return "Force-Field: [E0] " + why + "; fail-closed"
 }
 
 /** The text to add to the system prompt, or "". Fails open: it only adds text. */

@@ -26,7 +26,8 @@ const marked = [];
 let governed = false;
 for (let d = process.cwd(); d !== path.dirname(d) && !home.startsWith(folded(d)); d = path.dirname(d)) {
   const manifest = fs.existsSync(path.join(d, 'field-manifest.yaml'));
-  governed = governed || manifest;
+  governed = governed || manifest
+    || ['KILL', 'field-ledger.jsonl'].some((name) => fs.existsSync(path.join(d, '.claude', 'state', name)));
   if (manifest || fs.existsSync(path.join(d, '.git'))) marked.push(d);
 }
 // No answer from the gate. Most tools stop a call on exit code 2; Antigravity only on exit code 0 with a JSON "deny".

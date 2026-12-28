@@ -1,5 +1,5 @@
 name: force-field
-version: "0.1.0"
+version: "0.1.1"
 description: Checks each tool call against the project's FIELD manifest before it runs. Runs a local Python script; no network.
 author: Spin State Labs
 provides_hooks: [pre_tool_call]

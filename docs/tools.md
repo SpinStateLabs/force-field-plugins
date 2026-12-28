@@ -8,7 +8,7 @@ What a tool does when a hook fails comes from that tool's documentation or sourc
 | Antigravity CLI | `agy plugin install https://github.com/SpinStateLabs/force-field-plugins`, then finish the hook review in `agy` | `agy plugin uninstall force-field` | **Advice, not a block:** if the check runs out of time, **the call runs**. A clean "deny" and a crash block. |
 | Codex CLI | `codex plugin marketplace add SpinStateLabs/force-field-plugins`, `codex plugin add force-field@spinstatelabs`, then review and trust the hooks with `/hooks` | `codex plugin remove force-field@spinstatelabs` | **Until you trust the hooks nothing is checked and nothing says so.** After that a failing hook blocks. An update needs a new review. On Windows the hook is written for PowerShell, which Codex uses. |
 | Codex app | as Codex CLI, or the app's plugin screen | the app's plugin screen | Not verified in the app. Cloud tasks do not run plugin hooks. |
-| Cursor (now Grok Build) | copy `plugins/cursor` of this repository to `~/.cursor/plugins/local/force-field`, then "Developer: Reload Window" | delete that folder, reload | A failing hook is set to block. In the terminal agent (`cursor-agent`) it is not known whether the hook runs. |
+| Cursor | copy `plugins/cursor` of this repository to `~/.cursor/plugins/local/force-field`, then "Developer: Reload Window" | delete that folder, reload | A failing hook is set to block. In the terminal agent (`cursor-agent`) it is not known whether the hook runs. |
 | Devin CLI | `devin plugins install SpinStateLabs/force-field-plugins#plugins/devin-cli` | `devin plugins remove force-field` | Only a clean "deny" blocks. If the hook crashes or runs out of time, **the call runs**. On Windows Git Bash is needed. |
 | Factory Droid | `droid plugin marketplace add SpinStateLabs/force-field-plugins`, `droid plugin install force-field@spinstatelabs` | `droid plugin uninstall force-field@spinstatelabs` | A failing hook is set to block. |
 | Gemini CLI | `gemini extensions install https://github.com/SpinStateLabs/force-field-plugins` | `gemini extensions uninstall force-field` | **Advice, not a block:** if the check runs out of time, **the call runs**. A clean "deny" and a crash block. If `node` is missing, **the call runs**. |
@@ -65,6 +65,11 @@ The check gives up and denies by itself after 23 seconds. "Hangs" means that thi
 - A manifest or kill switch in a parent folder, up to your home folder, applies to everything below it. When a rule of a parent
   folder denies a call, the denial names that folder.
 - A shell command that names files of another project is judged by the rules of the project it runs in, not by the other's.
+- A tool the gate does not know, called from outside with a Windows network path (`\\computer\share\...`), is not matched to a
+  project on that share. File tools it knows are.
+- When a call names a Windows network path as its file, its folder or in its command, the check looks at that path, as the tool
+  itself would, so Windows contacts that computer. If it does not answer, the call can take 23 s and be denied.
+- A call of more than 64 MB is denied everywhere, and a check takes longer the more texts a call holds.
 - The text of to-do lists and subagent prompts is not judged. A subagent's own calls are judged only if the tool runs hooks
   for them.
 - Subagents, IDE extensions and cloud runs of these tools were not tested.

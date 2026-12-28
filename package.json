@@ -1,6 +1,6 @@
 {
   "name": "force-field-agent-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Force-Field gate for OpenCode and Pi: checks each tool call against the project's FIELD manifest before it runs.",
   "license": "MIT",
   "author": "Spin State Labs",
